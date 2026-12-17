@@ -1,5 +1,6 @@
 import sys
 import random
+import numpy as np
 
 dirs = [[0,1], [1, 0], [-1, 0], [0, -1]]
 
@@ -187,12 +188,16 @@ def pt2(graph, file):
     grid = buildGrid(graph)
     
     # uniques = set()
+    og = [[], [], []]
+    tgt = []
     for i in range(len(grid)):
         #print(grid[i])
         for j in range(len(grid[0])):
             #uniques.add(grid[i][j])
-            if grid[i][j] in ['1', '2', '3', '2026']:
-                print( grid[i][j], i, j)
+            if grid[i][j] in ['1', '2', '3']:
+                og[int(grid[i][j])-1] = [i, j]
+            if grid[i][j] == '2026':
+                tgt = [i, j]
     
     pprint(grid)
     
@@ -201,6 +206,30 @@ def pt2(graph, file):
     if "input" in file:
         cord = [[47,30],[29,59],[56,35]] # coord for input
     print("cord: ", cord)
+    print("og: ", og)
+    print("tgt: ", tgt)
+
+    # Solve A M = B  ->  M = A^-1 B
+    # A: grid coords of the 3 points, with a column of 1s (3x3)
+    # B: their coords in the other system (3x2)
+    A = np.array([[p[0], p[1], 1] for p in og], dtype=float)
+    B = np.array(cord, dtype=float)
+
+    print("det A: ", np.linalg.det(A))   # 0 => points are collinear, no solution
+
+    A_inv = np.linalg.inv(A)
+    M = A_inv @ B                         # 3x2 transform matrix
+    print("M:\n", M)
+
+    # apply to the 4th point: [x y 1] @ M
+    p4 = np.array([tgt[0], tgt[1], 1], dtype=float)
+    result = p4 @ M
+    print("result: ", result)
+
+    # sanity check: M should map the 3 known points exactly onto cord
+    print("check: ", A @ M)               # should equal cord
+
+    return result
     
     return
     

@@ -1,10 +1,25 @@
 import sys
+import random
 
 dirs = [[0,1], [1, 0], [-1, 0], [0, -1]]
 
-def parse_input(input):
+def pprint(grid, size = 4):
+    print("============")
+    for r in grid:
+        for c in r:
+            out = str(c)
+            out += " " * (size-len(out))
+            assert(len(out) == size)
+            print(out, end=" ")
+        print()
+    print("============") 
+
+def parse_input(input, shuffle = False):
     lines = input.split('\n')
     
+    if shuffle:
+        random.shuffle(lines)
+        
     mp_graph = {}
     for line in lines:
         l, r = line.split('-')
@@ -21,6 +36,21 @@ def parse_input(input):
             
     
     return mp_graph
+
+def allEqual( g1, g2 ):
+    M = len(g1[0])
+    N = len(g1)
+    M1 = len(g2[0])
+    N2 = len(g2)
+    
+    equalSizing = M==M1 and N==N2
+    
+    for i in range(N):
+        for j in range(M):
+            if g1[i][j] != g2[i][j]:
+                return False
+            
+    return True                
 
 def pt1(graph):
     # setup a map with all the connections
@@ -44,12 +74,7 @@ def pt1(graph):
             
     return pt1(graph)
 
-def buildGrid(graph, grid = None, offset = 0):
-    
-    if len(graph) == 1:
-        ans = list(graph.keys())[0]
-        grid[offset][offset] = ans
-        return grid
+def buildGrid(graph):
         
     edges = {2: [], 3: []}
     for k, v in graph.items():
@@ -57,8 +82,7 @@ def buildGrid(graph, grid = None, offset = 0):
             edges[len(v)].append(k)
     
     side = len(edges[3])//4 + 2
-    if grid is None:
-        grid = [[-1 for i in range(side)] for j in range(side)]
+    grid = [[-1 for i in range(side)] for j in range(side)]
     
     coord = {}
     grid[0][0] = edges[2][0]
@@ -170,6 +194,7 @@ def pt2(graph, file):
             if grid[i][j] in ['1', '2', '3', '2026']:
                 print( grid[i][j], i, j)
     
+    pprint(grid)
     
     # make the math on the rotation / translation
     cord = [[11,20],[10,22],[12,20]] # coord for example
@@ -192,7 +217,13 @@ with open(filename, "r") as file:
 
 
 mp_graph = parse_input(input)
-print(mp_graph)
+# print(mp_graph)
 
 # print("pt1: ", pt1(mp_graph))
 print("pt2: ", pt2(mp_graph, filename))
+
+# grid = buildGrid(parse_input(input))
+# for i in range(5):
+#     g = buildGrid(parse_input(input))
+#     print(allEqual(grid, g))
+    
